@@ -1,0 +1,53 @@
+html { -webkit-tap-highlight-color: transparent; }
+/* 초기화와 두 화면이 같이 쓰는 버튼(08 Button) · 토스트(13) · 창(15 Popup) */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-size: var(--type-body); line-height: var(--lh-relaxed); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+button, input { font: inherit; letter-spacing: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+.ic { display: inline-flex; width: var(--s); height: var(--s); flex: none; }
+.ic svg { width: 100%; height: 100%; fill: currentColor; }
+.num { font-family: var(--font-en); letter-spacing: var(--ls-en); font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 48px; min-width: 80px; padding-inline: var(--space-5); border-radius: var(--radius-button);
+  font-weight: var(--font-weight-semibold); font-size: 16px; line-height: 1.4; white-space: nowrap; user-select: none;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.btn.m { height: 40px; min-width: 72px; padding-inline: var(--space-4); font-size: 15px; }
+.btn.primary { background: var(--primary-default); color: var(--text-on-primary); }
+.btn.secondary { background: var(--bg-regular); color: var(--text-main); }
+@media (hover: hover) {
+  .btn.primary:hover { background: var(--primary-hover); }
+  .btn.secondary:hover { background: var(--bg-hover); }
+}
+.btn.primary:active { background: var(--primary-pressed); }
+.btn.secondary:active { background: var(--bg-pressed); }
+.btn:disabled { background: var(--bg-regular); color: var(--text-disabled); cursor: not-allowed; }
+.ibtn {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-full); color: var(--icon-main);
+  transition: background var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) { .ibtn:hover { background: var(--bg-hover); } }
+.ibtn:active { background: var(--bg-pressed); }
+
+.toast {
+  position: absolute; left: 50%; bottom: 24px; z-index: 500; max-width: min(400px, calc(100% - 40px));
+  padding: 14px 16px; border-radius: var(--radius-button); background: rgb(17 17 17 / .7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: var(--white); font-size: 13px; font-weight: var(--font-weight-medium); opacity: 0; pointer-events: none;
+  transform: translate(-50%, 8px); transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+}
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+.dim { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 20px; background: var(--bg-dim); animation: fade var(--duration-base) var(--ease-out); overflow: auto; }
+.dialog {
+  width: min(400px, 100%); padding: 32px 24px 24px; border-radius: var(--radius-modal); background: var(--bg-elevated); box-shadow: var(--shadow-4);
+  text-align: center; animation: pop var(--duration-slow) var(--ease-out);
+}
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(.96); } }

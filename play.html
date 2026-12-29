@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko" data-radius="round" data-container="wide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__TITLE__</title>
+<meta name="description" content="__DESC__">
+<meta property="og:title" content="__TITLE__">
+<meta property="og:description" content="__DESC__">
+<meta property="og:image" content="__SITE____IMAGE__">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>try{if(localStorage.getItem('gamebox:theme')==='"dark"')document.documentElement.dataset.theme='dark'}catch{}</script>
+</head>
+<body class="play">
+<header class="hud" id="hud"></header>
+<main class="stage" id="stage">
+  <div id="mount" class="mount"></div>
+  <div id="float" class="float" aria-hidden="true"></div>
+  <div id="pad" class="pad"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</main>
+<div id="dock" class="dock"></div>
+<div id="layer"></div>
+<noscript>게임을 하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+<script type="module" src="/src/shell/main.ts"></script>
+</body>
+</html>

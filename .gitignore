@@ -1,0 +1,6 @@
+node_modules
+dist
+.vite
+# 디자인 시스템 원문(비공개)과 작업용 임시 파일
+local
+*.log
