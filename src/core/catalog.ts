@@ -1,18 +1,28 @@
 import type { Category, GameMeta } from './types';
 
-export const CATEGORIES: { id: Category | 'all' | '3D'; label: string }[] = [
+export const CATEGORIES: { id: Category | 'all' | '3D' | '도트'; label: string }[] = [
   { id: 'all', label: '전체' }, { id: 'puzzle', label: '퍼즐' }, { id: 'arcade', label: '아케이드' },
-  { id: 'action', label: '액션' }, { id: 'drive', label: '달리기 · 운전' }, { id: 'manage', label: '경영' }, { id: '3D', label: '3D' },
+  { id: 'action', label: '액션' }, { id: 'drive', label: '달리기 · 운전' }, { id: 'manage', label: '경영' }, { id: '3D', label: '3D' }, { id: '도트', label: '도트' },
 ];
 export const CATEGORY_LABEL: Record<Category, string> = { puzzle: '퍼즐', arcade: '아케이드', action: '액션', manage: '경영', drive: '달리기 · 운전' };
 
 /** 홈에 보이는 순서대로. slug는 src/games/<slug>/ 폴더 이름과 같다. */
 export const GAMES: GameMeta[] = [
-  { slug: 'star-merge', title: '별 뭉치기', tagline: '같은 별끼리 부딪혀 더 큰 별을 만들어요', category: 'puzzle', engine: '2D', bg: ['#cbdaff', '#f2f6ff'], gesture: 'drag', how: '좌우로 움직여 놓을 곳을 정하고, 손을 떼면 별이 떨어져요', keys: '← → 이동 · Space 놓기', isNew: true },
-  { slug: 'sky-tower', title: '하늘 탑', tagline: '딱 맞춰 쌓을수록 탑이 높아져요', category: 'arcade', engine: '3D', bg: ['#aac3ff', '#f6f2fe'], gesture: 'tap', how: '움직이는 층이 아래와 겹칠 때 눌러서 쌓아요', keys: 'Space 쌓기', unit: '층', isNew: true },
+  { slug: 'tiny-rush', title: '작아질수록 빨라', tagline: '속도를 내면 생쥐만큼 작아지는 장난감 자동차', category: 'drive', engine: '3D', bg: ['#fbd3b0', '#fff4f2'], gesture: 'hold', how: '누르면 빨라지며 작아지고, 떼면 느려지며 커져요. 관문에 맞는 크기로 지나가요', keys: '← → 이동 · Space 가속', isNew: true },
+  { slug: 'sound-brawl', title: '만화 속 쾅', tagline: '때리면 튀어나온 글자를 주워 던져요', category: 'action', engine: '2D', bg: ['#fff8e6', '#ffc53d'], gesture: 'keys', how: '때리면 글자가 떨어져요. 주워서 던지고, 같은 글자를 모아 키워요', keys: '← → 이동 · ↑ 점프 · Space 때리기 · Shift 내려찍기', isNew: true },
+  { slug: 'magnet-rush', title: '자석 질주', tagline: '엔진 없이 극을 바꿔 끌리고 밀려 달려요', category: 'drive', engine: '3D', bg: ['#161e38', '#2a2340'], gesture: 'tap', how: '고리와 다른 색이면 끌려가요. 지나는 순간 눌러 색을 바꾸면 밀려나며 빨라져요', keys: 'Space 극 바꾸기', isNew: true },
+  { slug: 'scatter-bot', title: '산산조각 로봇', tagline: '팔다리를 던지고 불러들여 적을 꿰뚫어요', category: 'action', engine: '3D', bg: ['#2b4aa0', '#161e38'], gesture: 'move', how: '몸을 던지고, 적을 사이에 둔 채 불러들여요. 떨어진 조각이 곧 체력이에요', keys: 'WASD 이동 · Space 던지기 · Shift 불러들이기', isNew: true },
+  { slug: 'melt-dash', title: '녹기 전에', tagline: '그늘로만 달리는 아이스크림 트럭', category: 'drive', engine: '3D', bg: ['#fff1d6', '#aac3ff'], gesture: 'move', how: '햇볕에서는 녹고 그늘에서는 굳어요. 그늘을 따라 손님에게 가요', keys: 'WASD · 방향키 운전', isNew: true },
+  { slug: 'own-fire', title: '자업자득', tagline: '용이 되어 뿜은 불을 사람이 되어 피해요', category: 'action', engine: '2D', pixel: true, bg: ['#7fd69a', '#bfe3cb'], gesture: 'move', how: '용일 때는 허수아비를 태우고, 양치기일 때는 그 불을 피하며 보석을 주워요', keys: 'WASD · 방향키 이동', isNew: true },
+  { slug: 'rewind-road', title: '되감기 고속도로', tagline: '나만 앞으로, 세상은 거꾸로 흘러가요', category: 'drive', engine: '3D', bg: ['#2a2340', '#ff9a3d'], gesture: 'move', how: '파편이 모이는 자리에 차가 나타나요. 미리 읽고 피해요', keys: '← → 이동 · Space 시간 풀기', isNew: true },
+  { slug: 'copy-hero', title: '복붙 용사', tagline: '적의 공격을 복사해서 붙여넣어요', category: 'action', engine: '2D', pixel: true, bg: ['#2a9bc8', '#94cde4'], gesture: 'move', how: '무기가 없어요. 가까운 것을 복사하고 적에게 붙여넣어요', keys: 'WASD 이동 · Shift 복사 · Space 붙여넣기', isNew: true },
+  { slug: 'blanket-hills', title: '이불 산맥', tagline: '차가 아니라 땅을 움직여 달려요', category: 'drive', engine: '3D', bg: ['#cbdaff', '#f3edfb'], gesture: 'drag', how: '이불 밑의 손이 언덕을 만들어요. 차 뒤에 언덕을 대고 파도처럼 밀어요', unit: '단계', isNew: true },
+  { slug: 'tilt-duel', title: '기우뚱 대결', tagline: '맞을수록 무거워지고 판이 기울어요', category: 'action', engine: '2D', pixel: true, bg: ['#aac3ff', '#ffe7d6'], gesture: 'keys', how: '때려서 상대를 무겁게 만들고, 기운 판 아래로 떨어뜨려요', keys: '← → 이동 · ↑ 점프 · Space 때리기 · Shift 내려찍기', unit: '승', isNew: true },
+  { slug: 'star-merge', title: '별 뭉치기', tagline: '같은 별끼리 부딪혀 더 큰 별을 만들어요', category: 'puzzle', engine: '2D', bg: ['#cbdaff', '#f2f6ff'], gesture: 'drag', how: '좌우로 움직여 놓을 곳을 정하고, 손을 떼면 별이 떨어져요', keys: '← → 이동 · Space 놓기' },
+  { slug: 'sky-tower', title: '하늘 탑', tagline: '딱 맞춰 쌓을수록 탑이 높아져요', category: 'arcade', engine: '3D', bg: ['#aac3ff', '#f6f2fe'], gesture: 'tap', how: '움직이는 층이 아래와 겹칠 때 눌러서 쌓아요', keys: 'Space 쌓기', unit: '층' },
   { slug: 'block-garden', title: '블록 정원', tagline: '줄을 가득 채우면 꽃이 피어요', category: 'puzzle', engine: '2D', bg: ['#e8f5ec', '#bfe3cb'], gesture: 'drag', how: '블록을 끌어다 놓아 가로나 세로 한 줄을 채워요' },
-  { slug: 'moon-survivor', title: '달빛 생존자', tagline: '밤이 끝날 때까지 몰려오는 그림자를 버텨요', category: 'action', engine: '2D', bg: ['#1d3575', '#2a2340'], gesture: 'move', how: '움직이기만 하면 돼요. 공격은 저절로 나가요', keys: 'WASD · 방향키 이동', isNew: true },
-  { slug: 'toy-circuit', title: '장난감 서킷', tagline: '책상 위 트랙을 세 바퀴 달려요', category: 'drive', engine: '3D', bg: ['#aac3ff', '#bfe3cb'], gesture: 'keys', how: '속도는 저절로 붙어요. 좌우로 돌리고 드리프트로 가속해요', keys: '← → 방향 · Space 드리프트', isNew: true },
+  { slug: 'moon-survivor', title: '달빛 생존자', tagline: '밤이 끝날 때까지 몰려오는 그림자를 버텨요', category: 'action', engine: '2D', bg: ['#1d3575', '#2a2340'], gesture: 'move', how: '움직이기만 하면 돼요. 공격은 저절로 나가요', keys: 'WASD · 방향키 이동' },
+  { slug: 'toy-circuit', title: '장난감 서킷', tagline: '책상 위 트랙을 세 바퀴 달려요', category: 'drive', engine: '3D', bg: ['#aac3ff', '#bfe3cb'], gesture: 'keys', how: '속도는 저절로 붙어요. 좌우로 돌리고 드리프트로 가속해요', keys: '← → 방향 · Space 드리프트' },
   { slug: 'jewel-trio', title: '보석 세 알', tagline: '세 알을 나란히 모아 연쇄를 터뜨려요', category: 'puzzle', engine: '2D', bg: ['#f3edfb', '#c5aefa'], gesture: 'swipe', how: '이웃한 보석과 자리를 바꿔 같은 색 세 알을 모아요' },
   { slug: 'hungry-hole', title: '먹보 구멍', tagline: '작은 것부터 삼켜서 도시를 통째로 먹어요', category: 'arcade', engine: '3D', bg: ['#bfe3cb', '#e8f5ec'], gesture: 'move', how: '구멍을 움직여 나보다 작은 물건을 삼켜요', keys: 'WASD · 방향키 이동' },
   { slug: 'cloud-bunny', title: '구름 토끼', tagline: '구름을 밟고 달까지 뛰어올라요', category: 'arcade', engine: '2D', bg: ['#aac3ff', '#fff4f2'], gesture: 'move', how: '좌우로 움직여 구름을 밟아요. 점프는 저절로 해요', keys: '← → 이동', unit: 'm' },

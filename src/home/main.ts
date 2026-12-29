@@ -10,7 +10,7 @@ import { applyTheme, toggleTheme } from '../core/theme';
 import { find } from './search';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
-const FEATURED = ['moon-survivor', 'toy-circuit', 'star-merge', 'hungry-hole'].map(s => bySlug(s)!);
+const FEATURED = ['rewind-road', 'sound-brawl', 'blanket-hills', 'own-fire'].map(s => bySlug(s)!);
 const HOVER = matchMedia('(hover: hover)'), CALM = matchMedia('(prefers-reduced-motion: reduce)');
 let cat: string = 'all', query = '', slide = 0;
 const LOGO = `<a class="logo" href="/" aria-label="GameBox 홈"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--primary-default)"/><path d="M9 11.5h6M12 8.5v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="21.5" cy="11.5" r="2.6" fill="#fff"/><path d="M9 20.5c4 4.4 10 4.4 14 0" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/></svg><span>GameBox</span></a>`;
@@ -42,12 +42,12 @@ $('.billboard').addEventListener('click', e => { const d = (e.target as HTMLElem
 
 // ── 카드 ──
 function card(g: GameMeta, small = false) {
-  const b = best(g.slug), tags = [g.isNew ? '<em class="badge new">새 게임</em>' : '', g.engine === '3D' ? '<em class="badge">3D</em>' : ''].join('');
+  const b = best(g.slug), tags = [g.isNew ? '<em class="badge new">새 게임</em>' : '', g.engine === '3D' ? '<em class="badge">3D</em>' : g.pixel ? '<em class="badge">도트</em>' : ''].join('');
   return `<a class="card" href="/play/${g.slug}/" data-s="${g.slug}"><span class="th" style="--a:${g.bg[0]};--b:${g.bg[1]}"><img class="still" src="/thumbs/${g.slug}.webp" alt="" width="480" height="360" loading="lazy" decoding="async">${small || !tags ? '' : `<span class="bd">${tags}</span>`}</span>
     <span class="nm">${g.title}</span>${small ? '' : `<span class="tg">${g.tagline}</span>`}${b ? `<span class="bs">최고 <b class="num">${b.toLocaleString()}</b>${g.unit ?? '점'}</span>` : ''}</a>`;
 }
 function grid() {
-  const list = find(GAMES.filter(g => cat === 'all' || g.category === cat || g.engine === cat), query, CATEGORY_LABEL), el = $('#grid');
+  const list = find(GAMES.filter(g => cat === 'all' || g.category === cat || g.engine === cat || (cat === '도트' && !!g.pixel)), query, CATEGORY_LABEL), el = $('#grid');
   document.querySelectorAll<HTMLElement>('.chips [role=tab]').forEach(t => { const on = t.dataset.c === cat; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on) el.setAttribute('aria-label', t.textContent!); });
   $('.count').innerHTML = `<b class="num">${list.length}</b>개`;
   el.innerHTML = list.length ? list.map(g => card(g)).join('') : `<div class="empty"><span class="ci">${icon('search', 36)}</span><h3>검색 결과가 없어요</h3><p>다른 낱말로 찾거나 전체 게임을 둘러보세요</p><button class="btn m secondary" id="all">전체 게임 보기</button></div>`;

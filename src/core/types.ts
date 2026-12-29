@@ -15,6 +15,8 @@ export interface GameMeta {
   keys?: string;
   unit?: string;
   isNew?: boolean;
+  /** 도트 그림 게임 */
+  pixel?: boolean;
 }
 
 export interface OverInfo {
@@ -47,7 +49,7 @@ export interface GameCtx {
   store: { get<T>(key: string, def: T): T; set(key: string, v: unknown): void };
   input: { held(d: Dir): boolean; onPress(fn: (d: Dir) => void): () => void };
   /** 터치 기기용 화면 버튼 */
-  pad(dirs: Dir[]): void;
+  pad(dirs: Dir[], label?: Partial<Record<Dir, string>>): void;
 }
 
 export interface ChoiceOption { title: string; desc: string; tag?: string }

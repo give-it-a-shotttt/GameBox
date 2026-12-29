@@ -23,7 +23,7 @@ const stage = $('stage');
 
 const GICON: Record<Gesture, IconName> = { tap: 'tap', drag: 'drag', swipe: 'swipe', hold: 'tap', move: 'move', keys: 'keyboard', aim: 'drag', draw: 'swipe' };
 const KEYS: Record<string, Dir> = {
-  ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down', Space: 'action', ShiftLeft: 'action2',
+  ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down', Space: 'action', KeyJ: 'action', ShiftLeft: 'action2', ShiftRight: 'action2', KeyK: 'action2',
 };
 const PADICON: Record<Dir, IconName> = { left: 'arrowLeft', right: 'arrowRight', up: 'arrowUp', down: 'arrowDown', action: 'lightning', action2: 'pause' };
 const PADLABEL: Record<Dir, string> = { left: '왼쪽', right: '오른쪽', up: '위', down: '아래', action: '동작', action2: '보조 동작' };
@@ -101,8 +101,8 @@ async function boot() {
       held: d => phase === 'play' && held.has(d),
       onPress(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     },
-    pad(dirs) {
-      const side = (list: Dir[]) => `<div>${list.map(d => `<button data-d="${d}" aria-label="${PADLABEL[d]}">${icon(PADICON[d], 32)}</button>`).join('')}</div>`;
+    pad(dirs, label = {}) {
+      const side = (list: Dir[]) => `<div>${list.map(d => `<button data-d="${d}" aria-label="${label[d] ?? PADLABEL[d]}">${label[d] ? `<span>${label[d]}</span>` : icon(PADICON[d], 32)}</button>`).join('')}</div>`;
       const L: Dir[] = dirs.filter(d => d === 'left' || d === 'right');
       $('pad').innerHTML = side(L) + side(dirs.filter(d => !L.includes(d)));
       $('pad').querySelectorAll<HTMLButtonElement>('button').forEach(b => {

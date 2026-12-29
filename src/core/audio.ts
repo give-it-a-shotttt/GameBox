@@ -79,7 +79,15 @@ export class Sfx {
     this.step = 0; this.nextAt = this.ac.currentTime + 0.1;
     this.timer = window.setInterval(() => this.schedule(), 120);
   }
-  stopMusic() { clearInterval(this.timer); this.timer = 0; }
+  private eng: { o: OscillatorNode; g: GainNode; f: BiquadFilterNode } | null = null;
+  /** 이어지는 엔진 소리. vol이 0이면 멈춘다. */
+  engine(freq: number, vol = 0.05) {
+    const ac = this.ac; if (!ac || !this.out || ac.state !== 'running') return;
+    if (!vol) { if (this.eng) { this.eng.g.gain.setTargetAtTime(0, ac.currentTime, 0.05); this.eng.o.stop(ac.currentTime + 0.3); this.eng = null; } return; }
+    if (!this.eng) { const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(); o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = 0; o.connect(f).connect(g).connect(this.out); o.start(); this.eng = { o, g, f }; }
+    this.eng.o.frequency.setTargetAtTime(freq, ac.currentTime, 0.06); this.eng.f.frequency.setTargetAtTime(freq * 6, ac.currentTime, 0.06); this.eng.g.gain.setTargetAtTime(vol, ac.currentTime, 0.06);
+  }
+  stopMusic() { this.engine(0, 0); clearInterval(this.timer); this.timer = 0; }
   resumeMusic() { if (this.mood !== 'none' && !this.timer && this.ac) { this.nextAt = this.ac.currentTime + 0.1; this.timer = window.setInterval(() => this.schedule(), 120); } }
   private schedule() {
     if (!this.ac || this.mood === 'none') return;

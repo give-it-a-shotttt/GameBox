@@ -14,7 +14,7 @@ export abstract class TGame {
   live = false; t = 0;
   sun!: THREE.DirectionalLight;
   private acc = 0; private geos = new Map<string, THREE.BufferGeometry>(); private mats = new Map<string, THREE.Material>();
-  private offs: (() => void)[] = []; private parts: { m: THREE.Mesh; v: THREE.Vector3; life: number }[] = [];
+  offs: (() => void)[] = []; private parts: { m: THREE.Mesh; v: THREE.Vector3; life: number }[] = [];
   private shakeT = 0; private shakeP = 0; private tweens: { t: number; d: number; f: (k: number) => void; done?: () => void }[] = [];
   private timers: { t: number; f: () => void }[] = [];
 
@@ -132,8 +132,10 @@ export abstract class TGame {
   }
 }
 
-export function threeGame(Main: new (ctx: GameCtx, r: THREE.WebGLRenderer) => TGame): GameFactory {
-  return ctx => {
+/** ready로 모델을 먼저 불러온 뒤 시작한다. */
+export function threeGame(Main: new (ctx: GameCtx, r: THREE.WebGLRenderer) => TGame, ready?: () => Promise<unknown>): GameFactory {
+  return async ctx => {
+    await ready?.();
     const box = ctx.mount, r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; box.append(r.domElement);
     const resize = () => { r.setSize(box.clientWidth, box.clientHeight); game?.fit(); };

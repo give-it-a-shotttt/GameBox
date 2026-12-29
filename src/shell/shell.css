@@ -64,3 +64,8 @@ body.play { display: flex; flex-direction: column; height: 100dvh; overflow: hid
 .item canvas { width: 32px; height: 32px; }
 body.bare .hud, body.bare .pad { display: none; }
 @media (max-width: 479px) { .hud .stats { gap: var(--space-3); } .hud h1 { font-size: 15px; } .stat b { font-size: 15px; } .hud .ibtn { width: 40px; } }
+
+.pad button span { font-size: 14px; font-weight: 600; color: #fff; }
+.stick { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; border: 2px solid rgb(255 255 255 / .5); background: rgb(17 17 17 / .18); pointer-events: none; }
+.stick b { position: absolute; inset: 26px; border-radius: 50%; background: rgb(255 255 255 / .8); }
+@media (hover: none), (pointer: coarse) { .stage:has(.pad button) .toast { bottom: calc(112px + env(safe-area-inset-bottom)); } }
