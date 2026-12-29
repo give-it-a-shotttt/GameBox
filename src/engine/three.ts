@@ -128,6 +128,7 @@ export abstract class TGame {
   }
   dispose() {
     this.offs.forEach(f => f()); this.geos.forEach(g => g.dispose()); this.mats.forEach(m => m.dispose());
+    this.scene.traverse(o => { if (!(o instanceof THREE.Mesh || o instanceof THREE.Points)) return; (o.geometry as THREE.BufferGeometry).dispose(); if (o instanceof THREE.InstancedMesh) o.dispose(); for (const m of [o.material].flat() as THREE.MeshStandardMaterial[]) { m.map?.dispose(); m.dispose(); } });
     if (this.scene.background instanceof THREE.Texture) this.scene.background.dispose(); this.sun?.shadow.map?.dispose(); this.scene.clear();
   }
 }
