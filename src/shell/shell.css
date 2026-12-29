@@ -69,3 +69,4 @@ body.bare .hud, body.bare .pad { display: none; }
 .stick { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; border: 2px solid rgb(255 255 255 / .5); background: rgb(17 17 17 / .18); pointer-events: none; }
 .stick b { position: absolute; inset: 26px; border-radius: 50%; background: rgb(255 255 255 / .8); }
 @media (hover: none), (pointer: coarse) { .stage:has(.pad button) .toast { bottom: calc(112px + env(safe-area-inset-bottom)); } }
+@media (max-width: 479px) { .hud .stats:has(.stat:nth-child(5)) .stat:has(#best) { display: none; } }

@@ -2,6 +2,7 @@ import { TGame, THREE, threeGame } from '../../engine/three';
 import { Models } from '../../engine/models';
 import { Stick } from '../../core/stick';
 import { C } from '../../core/palette';
+import { tip } from '../../core/tip';
 import { clamp, shuffle } from '../../core/rng';
 import url from '../../assets/models/bots.glb?url';
 
@@ -28,7 +29,7 @@ class Main extends TGame {
     this.down(() => { this.tapAt = this.t; }); if (this.ctx.demo) { this.round = 4; ['heavy', 'fast', 'elec'].forEach(m => this.mods.add(m)); } this.hud(); this.after(0.3, () => this.nextRound());
   }
   crowd: THREE.Mesh[] = [];
-  override begin() { this.ctx.sfx.music('tense'); }
+  override begin() { this.ctx.sfx.music('tense'); this.after(1.4, () => tip(this.ctx, 'a', '팔을 던진 뒤 불러들이면 사이에 있는 적을 꿰뚫어요')); }
   on() { return this.pcs.filter(p => p.st === 'on'); }
   hud() { this.ctx.stat('pt', '조각', `${this.on().length}/5`); this.ctx.stat('rd', '라운드', `${this.round}/12`); }
   nextRound() {

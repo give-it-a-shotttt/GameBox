@@ -153,7 +153,7 @@ async function boot() {
     phase = 'ready';
     const g = m.gesture, motion = g === 'swipe' || g === 'draw' || g === 'drag' ? 'g-swipe' : 'g-tap';
     const r = document.createElement('div'); r.className = 'ready'; r.id = 'ready';
-    r.innerHTML = `<div class="dialog" role="dialog" aria-labelledby="dt"><div class="gesture ${motion}">${icon(GICON[g], 48)}</div><h2 id="dt">${m.title}</h2><p class="how">${m.how}</p>
+    r.innerHTML = `<div class="dialog" role="dialog" aria-labelledby="dt"><div class="gesture ${motion}">${icon(GICON[g === 'keys' && matchMedia('(hover: none)').matches ? 'move' : g], 48)}</div><h2 id="dt">${m.title}</h2><p class="how">${m.how}</p>
       ${m.keys ? `<p class="keys">${icon('keyboard', 16)}${m.keys}</p>` : ''}<div class="acts"><button class="btn primary">시작하기</button></div></div>`;
     r.onclick = start; stage.append(r);
     r.querySelector('button')!.focus({ preventScroll: true });

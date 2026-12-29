@@ -1,6 +1,7 @@
 import { TGame, THREE, threeGame } from '../../engine/three';
 import { Models, sign, Streaks, tint } from '../../engine/models';
 import { C } from '../../core/palette';
+import { tip } from '../../core/tip';
 import { clamp } from '../../core/rng';
 import { colorAt, DRAG, gateSpeed, PULL, ringAt, START } from './logic';
 import url from '../../assets/models/toys.glb?url';
@@ -19,7 +20,7 @@ class Main extends TGame {
     this.scene.add(this.camera); this.fast = new Streaks(this.camera, 90, 8, 70); if (this.ctx.demo) { this.v = 46; }
     this.fill(); this.press(d => { if (d === 'action' || d === 'up' || d === 'action2') this.flip(); }); this.down(() => this.flip()); this.ctx.stat('sp', 'km/h', 0); this.ctx.stat('gt', '다음 문', gateSpeed(1));
   }
-  override begin() { this.ctx.sfx.music('tense'); }
+  override begin() { this.ctx.sfx.music('tense'); tip(this.ctx, 'a', '고리와 다른 색이면 끌려가요. 지나는 순간 바꿔요'); }
   fill() {
     while (this.next < 400 && ringAt(this.next) < this.s + 330) {
       const i = this.next++, s = ringAt(i), p = colorAt(i), gate = i > 0 && i % 16 === 0, hide = i > 48 && i % 5 === 3, g = new THREE.Group(), c = hide ? '#d8d8e8' : col(p), m = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.5 }); const t = this.mesh(new THREE.TorusGeometry(3.4, 0.3, 10, 40), m, g); t.castShadow = false;

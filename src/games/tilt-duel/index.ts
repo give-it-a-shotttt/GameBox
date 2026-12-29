@@ -1,5 +1,6 @@
 import { PxGame, pxGame } from '../../engine/pixel';
 import { C } from '../../core/palette';
+import { tip } from '../../core/tip';
 import { launch, MAX_TILT, RIVALS, slide, swing } from './logic';
 import fighters from '../../assets/px/fighters.png';
 
@@ -21,7 +22,7 @@ class Main extends PxGame {
   }
   strike(f: F, r: number, kb: number, add: number, up = 90) { const o = this.foe(f); if (o.out || Math.abs(o.x - f.x - f.d * r * 0.5) > r * 0.5 + 8 || Math.abs(o.y - f.y) > 26) return false; o.w = Math.min(4, o.w + add); const p = kb / o.w ** 0.55; o.vx = f.d * p; o.vy = -up / o.w ** 0.4; o.g = false; o.st = 'stun'; o.t = 0.26; o.fl = 0.08; this.freeze(0.05 + add * 0.12); this.shake(3 + add * 10, 0.15); this.ctx.sfx.hit(); this.burst((o.x + f.x) / 2, o.y - 6, [C.goldSoft, '#ffffff', C.orange], 10 + add * 30, 110); this.float(o.x, o.y - 30, `+${Math.round(add * 60)}kg`, o.me ? C.coral : C.goldSoft, 10); return true; }
   /** 내려찍으면 판이 돌고, 반대쪽에 선 상대가 튀어 오른다 */
-  land(f: F) { const side = (f.x - PX) / this.L; const pw = f.w * 1.15; this.om += side * pw * 1.9; this.shake(5 + f.w * 2, 0.18); this.ctx.sfx.boom(); this.burst(f.x, f.y + 22, ['#ffffff', '#c3cadb'], 14, 90); const o = this.foe(f); if (Math.abs(o.x - f.x) < 34 && Math.abs(o.y - f.y) < 40) { f.d = Math.sign(o.x - f.x) || f.d; this.strike(f, 50, 175, 0.2 + f.w * 0.05, 130); } else if (o.g && (o.x - PX) * side < 0) { const v = launch(pw * Math.abs(side), Math.abs(o.x - PX) / this.L, o.w); if (v > 90) { o.g = false; o.vy = -v; o.vx += Math.sign(o.x - PX) * v * 0.22; o.st = 'stun'; o.t = 0.35; this.float(o.x, o.y - 26, '지렛대!', C.cyan, 11); this.ctx.sfx.tone(300, 0.3, 'square', 0.1, 600); if (f.me) this.lev++; } } f.st = 'land'; f.t = f.me ? 0.2 : 0.34; }
+  land(f: F) { const side = (f.x - PX) / this.L; const pw = f.w * 1.15; this.om += side * pw * 1.9; this.shake(5 + f.w * 2, 0.18); this.ctx.sfx.boom(); this.burst(f.x, f.y + 22, ['#ffffff', '#c3cadb'], 14, 90); const o = this.foe(f); if (Math.abs(o.x - f.x) < 34 && Math.abs(o.y - f.y) < 40) { f.d = Math.sign(o.x - f.x) || f.d; this.strike(f, 50, 175, 0.2 + f.w * 0.05, 130); } else if (o.g && (o.x - PX) * side < 0) { const v = launch(pw * Math.abs(side), Math.abs(o.x - PX) / this.L, o.w); if (v > 90) { o.g = false; o.vy = -v; o.vx += Math.sign(o.x - PX) * v * 0.22; o.st = 'stun'; o.t = 0.35; this.float(o.x, o.y - 26, '지렛대!', C.cyan, 11); tip(this.ctx, 'a', '반대쪽을 찍으면 상대가 튀어 올라요'); this.ctx.sfx.tone(300, 0.3, 'square', 0.1, 600); if (f.me) this.lev++; } } f.st = 'land'; f.t = f.me ? 0.2 : 0.34; }
   lev = 0;
   step_(f: F, dt: number, mx: number) {
     f.cool -= dt; f.fl -= dt; f.t -= dt; f.n += dt * (Math.abs(mx) > 0.1 ? 10 : 3); const o = this.foe(f), base = (f.me ? 108 : RIVALS[this.n]!.sp) / f.w ** 0.25; if (f.st === 'free' && Math.abs(mx) > 0.15) f.d = Math.sign(mx);

@@ -1,5 +1,6 @@
 import { PxGame, pxGame } from '../../engine/pixel';
 import { C } from '../../core/palette';
+import { tip } from '../../core/tip';
 import { clamp, seeded, shuffle } from '../../core/rng';
 import dragon from '../../assets/px/dragon.png';
 import walkers from '../../assets/px/walkers.png';
@@ -43,7 +44,7 @@ class Main extends PxGame {
     if (ph === 'intro' || ph === 'swap') { this.pt -= dt; if (this.pt <= 0) { this.pt = 0; this.phase = ph === 'intro' ? 'dragon' : 'hero'; this.ctx.sfx.tone(880, 0.2, 'square', 0.1); } return; }
     this.pt += dt; const i = this.cur.f.length;
     if (ph === 'dragon') {
-      this.dirTo(118, dt); const f = { x: this.x, y: this.y, a: this.a }; this.cur.f.push(f); this.breathe(this.cur.k, i, f, this.cur.id); if (this.pt >= LEN) { this.phase = 'swap'; this.pt = 1.7; this.recs.push(this.cur); this.fires = []; this.embers = []; this.x = 130; this.y = 226; this.straw.forEach(s => { s.gem = s.burnt; }); this.got = 0; this.sleep = 0; this.hud(); this.ctx.sfx.tone(300, 0.5, 'sawtooth', 0.12, 400); }
+      this.dirTo(118, dt); const f = { x: this.x, y: this.y, a: this.a }; this.cur.f.push(f); this.breathe(this.cur.k, i, f, this.cur.id); if (this.pt >= LEN) { this.phase = 'swap'; this.pt = 1.7; this.recs.push(this.cur); tip(this.ctx, 'a', '방금 내가 난 길을 용이 그대로 다시 날아요'); this.fires = []; this.embers = []; this.x = 130; this.y = 226; this.straw.forEach(s => { s.gem = s.burnt; }); this.got = 0; this.sleep = 0; this.hud(); this.ctx.sfx.tone(300, 0.5, 'sawtooth', 0.12, 400); }
     } else {
       const m = this.dirTo(92, dt); if (this.mv) { this.dirn = Math.abs(m.x) > Math.abs(m.y) ? 1 : m.y > 0 ? 0 : 2; this.flip = m.x < 0; } const n = Math.floor(this.pt * 60), o = Math.floor((this.pt - dt) * 60); for (let q = o + 1; q <= n; q++) for (const r of this.recs) { const f = r.f[q]; if (f) this.breathe(r.k, q, f, r.id); } for (const r of this.recs) { const f = r.f[n]; if (f && Math.hypot(f.x - this.x, f.y - this.y) < 11) this.hurt(); }
       for (const s of this.straw) if (s.gem && Math.hypot(s.x - this.x, s.y - 4 - this.y) < 14) { s.gem = false; this.got++; this.combo++; const p = 20 * this.round + this.recs.length * 10; this.ctx.addScore(p); this.float(s.x, s.y - 14, `+${p}`, C.goldSoft); this.ctx.sfx.coin(); this.ctx.sfx.pop(this.got); this.burst(s.x, s.y - 6, [C.cyan, '#ffffff'], 10, 70); this.hud(); }

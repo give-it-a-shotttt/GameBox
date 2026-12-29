@@ -1,6 +1,7 @@
 import { TGame, THREE, threeGame } from '../../engine/three';
 import { Models, sign, Streaks } from '../../engine/models';
 import { C } from '../../core/palette';
+import { tip } from '../../core/tip';
 import { clamp, lerp, pick } from '../../core/rng';
 import url from '../../assets/models/tiny.glb?url';
 
@@ -31,7 +32,9 @@ class Main extends TGame {
     if (i % 5 === 0 || i % 5 === 4) { for (let k = 0; k <= 4; k++) { g.beginPath(); g.moveTo(k * 64, 0); g.lineTo(k * 64, 256); g.moveTo(k * 64, (k * 90) % 256); g.lineTo(k * 64 + 64, (k * 90) % 256); g.stroke(); } } else if (i % 5 === 3) { for (let k = 0; k < 130; k++) { g.beginPath(); const x = Math.random() * 256, y = Math.random() * 256; g.moveTo(x, y); g.lineTo(x + 5, y - 14); g.stroke(); } } else { for (let k = 0; k <= 2; k++) { g.strokeRect(k * 128, 0, 128, 128); g.strokeRect(k * 128, 128, 128, 128); } }
     this.tex.needsUpdate = true; this.walls.forEach((w, k) => { if (k % 2 === 0) (w.material as THREE.MeshLambertMaterial).color.set(Z.wall); }); this.scene.background = new THREE.Color(Z.sky); this.scene.fog = new THREE.Fog(Z.sky, 60, 190); if (i && !this.ctx.demo) { this.ctx.toast(`${Z.n}에 들어왔어요`); this.ctx.sfx.win(); }
   }
-  override begin() { this.ctx.sfx.music('bouncy'); }
+  override begin() { this.ctx.sfx.music('bouncy'); tip(this.ctx, 'a', '누르면 빨라지며 작아지고, 떼면 다시 커져요'); }
+  /** 달리기 시작하기 전에는 청소기가 다가오지 않는다 */
+  woke = false;
   hard() { return clamp(-this.z / 2600, 0, 1); }
   gate(z: number) {
     const i = this.gates.length + this.bonus, ks: Kind[] = this.nextG > -80 ? ['hole'] : i === 1 ? ['block'] : ['hole', 'under', 'block', 'block', 'milk', 'gap'], k = pick(Math.random, ks), g = new THREE.Group(), G: Gate = { k, z, g, x: 0, done: false, bits: [], len: 2 }; g.position.z = z; this.scene.add(g);
@@ -67,7 +70,7 @@ class Main extends TGame {
       if (G.k === 'gap' && !G.done && this.z < a + 5 && this.y === 0 && !this.vy) { if (this.z < a) { if (this.v > 24) { this.vy = 7.2; this.y = 0.9; this.ctx.sfx.jump(); } else { this.z = a + 16; this.bump('더 빠르게'); } } }
       if (G.k === 'gap' && !G.done && this.z < b) this.pass(G); }
     for (const o of this.obs) if (!o.hit && Math.abs(o.z - this.z) < 0.7 + 1.1 * this.s && Math.abs(o.x - this.x) < o.r + 0.65 * this.s && this.y < o.h) { o.hit = true; if (this.s > 0.8) { this.ctx.sfx.hit(); this.burst(o.m.position, C.gold, 8, 5); this.near += 10; this.float(o.m.position.clone().setY(2), '+10'); } else this.bump('쿵'); const vx = (o.x - this.x) * 5 || 3, t0 = this.t, p = o.m.position.clone(); const fly = () => { const t = this.t - t0; if (t > 1.2) return; o.m.position.set(p.x + vx * t, p.y + 7 * t - 9 * t * t, p.z - 14 * t); o.m.rotation.x = -6 * t; this.after(0.016, fly); }; fly(); }
-    const base = lerp(17.5, 27, this.hard()); this.vz = Math.min(60, this.vz + (this.v - base) * dt); if (this.every(0.2)) this.ctx.stat('vc', '청소기', `${Math.max(0, Math.round(this.vz))}m`); if (this.vz < 14 && this.every(Math.max(0.16, this.vz / 26))) this.ctx.sfx.tone(180, 0.08, 'square', 0.08);
+    const base = (this.woke ||= this.v > 19 || this.t > 10) ? lerp(17.5, 27, this.hard()) : this.v; this.vz = Math.min(60, this.vz + (this.v - base) * dt); if (this.every(0.2)) this.ctx.stat('vc', '청소기', `${Math.max(0, Math.round(this.vz))}m`); if (this.vz < 14 && this.every(Math.max(0.16, this.vz / 26))) this.ctx.sfx.tone(180, 0.08, 'square', 0.08);
     this.ctx.setScore(Math.floor(-this.z) + this.near); this.ctx.sfx.engine(60 + this.v * 5 + (1 - this.s) * 160, 0.035);
     if (this.vz < 2.5 + this.s) { this.ctx.sfx.engine(0, 0); this.ctx.sfx.boom(); this.ctx.sfx.tone(300, 0.7, 'sawtooth', 0.2, -260); this.tween(0.5, q => this.car.scale.setScalar(this.s * (1 - q * 0.96))); this.end({ title: '청소기에 빨려 들어갔어요', desc: `관문 ${this.bonus}개를 지났어요` }, 0.9); return; }
     this.fill(); this.room(Math.floor(-this.z / 520)); while (this.gates[0] && this.gates[0].z > this.z + 60) { this.scene.remove(this.gates.shift()!.g); } while (this.obs[0] && this.obs[0].z > this.z + 60) this.scene.remove(this.obs.shift()!.m); while (this.deco[0] && this.deco[0].position.z > this.z + 60) this.scene.remove(this.deco.shift()!); if (this.tuft.userData.z > this.z + 40) this.carpet(this.z - 150);
