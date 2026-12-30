@@ -10,7 +10,7 @@ import { applyTheme, toggleTheme } from '../core/theme';
 import { find } from './search';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
-const FEATURED = ['rewind-road', 'sound-brawl', 'blanket-hills', 'own-fire'].map(s => bySlug(s)!);
+const FEATURED = ['soul-hunter', 'scrap-squad', 'penguin-bombers', 'flame-hoops', 'rewind-road', 'sound-brawl'].map(s => bySlug(s)!);
 const HOVER = matchMedia('(hover: hover)'), CALM = matchMedia('(prefers-reduced-motion: reduce)');
 let cat: string = 'all', query = '', slide = 0;
 const LOGO = `<a class="logo" href="/" aria-label="GameBox 홈"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--primary-default)"/><path d="M9 11.5h6M12 8.5v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="21.5" cy="11.5" r="2.6" fill="#fff"/><path d="M9 20.5c4 4.4 10 4.4 14 0" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/></svg><span>GameBox</span></a>`;

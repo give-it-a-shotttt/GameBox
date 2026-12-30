@@ -5,6 +5,17 @@ GameBox에 쓰인 오픈소스
 
 ------------------------------------------------------------
 
+Galmuri
+https://github.com/quiple/galmuri
+
+Copyright (c) 2019-2025 Lee Minseo (quiple@quiple.dev)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+The full license text is included below, under Pretendard, and at:
+https://openfontlicense.org
+
+------------------------------------------------------------
+
 Pretendard
 https://github.com/orioncactus/pretendard
 

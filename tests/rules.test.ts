@@ -8,7 +8,7 @@ import { nextLevel, points } from '../src/games/star-merge/logic';
 import { drop } from '../src/games/sky-tower/logic';
 
 describe('게임 목록', () => {
-  it('40개이고 주소와 이름이 겹치지 않는다', () => { expect(GAMES).toHaveLength(40); expect(new Set(GAMES.map(g => g.slug)).size).toBe(40); expect(new Set(GAMES.map(g => g.title)).size).toBe(40); });
+  it('44개이고 주소와 이름이 겹치지 않는다', () => { expect(GAMES).toHaveLength(44); expect(new Set(GAMES.map(g => g.slug)).size).toBe(44); expect(new Set(GAMES.map(g => g.title)).size).toBe(44); });
   it('목록과 게임 폴더가 정확히 같다', () => { expect(fs.readdirSync('src/games').sort()).toEqual(GAMES.map(g => g.slug).sort()); });
   it.each(GAMES.map(g => [g.slug]))('%s의 썸네일, 미리보기, 공유 그림이 있다', s => { for (const f of [`thumbs/${s}.webp`, `previews/${s}.webp`, `og/${s}.jpg`]) expect(fs.statSync(`public/${f}`).size).toBeGreaterThan(1000); });
   it('모든 분류에 게임이 있다', () => { for (const c of CATEGORIES) if (c.id !== 'all' && c.id !== '3D' && c.id !== '도트') expect(GAMES.some(g => g.category === c.id)).toBe(true); });

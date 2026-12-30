@@ -1,4 +1,4 @@
-// 40개 게임을 실제 마우스, 터치, 키보드 입력으로 열고, 하고, 멈추고, 끝내고, 다시 한다.
+// 44개 게임을 실제 마우스, 터치, 키보드 입력으로 열고, 하고, 멈추고, 끝내고, 다시 한다.
 // node scripts/e2e.mjs [pc|mobile|all] [base] [slug,slug]
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -21,6 +21,8 @@ async function hand(c, p, touch) {
 const key = async (p, k, ms = 40) => { await p.keyboard.down(k); await sleep(ms); await p.keyboard.up(k); };
 /** 게임 안 좌표(2D)를 화면 좌표로 */
 const world = (p, pts) => p.evaluate(pts => { const s = window.__scene(), r = document.querySelector('#mount canvas').getBoundingClientRect(); return pts.map(([x, y]) => [r.left + (x - s.view.x) / s.view.w * r.width, r.top + (y - s.view.y) / s.view.h * r.height]); }, pts);
+/** 도트 게임(hd)의 화면 안 좌표를 화면 좌표로 */
+const canvasAt = (p, q) => p.evaluate(([x, y]) => { const s = window.__scene(), r = document.querySelector('#mount canvas').getBoundingClientRect(); return [r.left + (x - s.cam.x) / s.W * r.width, r.top + (y - s.cam.y) / s.H * r.height]; }, q);
 const scene = (p, f, a) => p.evaluate(([f, a]) => new Function('s', 'a', `return (${f})(s, a)`)(window.__scene(), a), [f.toString(), a]);
 const circle = async (g, n = 40) => { const { p, h, cx, cy, w, ht, touch } = g; if (touch) await h.down(cx, cy); for (let i = 0; i < n; i++) { const a = i * 0.35, r = 0.12 + (i % 20) * 0.012; await h.move(cx + Math.cos(a) * w * r * 1.6, cy + Math.sin(a) * ht * r * 1.2); await sleep(70); if (await g.done()) break; } if (touch) await h.up(); };
 const taps = (gap, n = 14) => async g => { for (let i = 0; i < n && !(await g.done()); i++) { if (g.touch || i % 2) await g.h.tap(g.cx, g.cy); else await key(g.p, 'Space'); await sleep(gap); } };
@@ -28,6 +30,10 @@ const swipe = (g, dx, dy) => g.h.drag([[g.cx, g.cy], [g.cx + dx * 90, g.cy + dy 
 const DIR = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }, KEY = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown' };
 const go = (g, d) => (g.touch ? swipe(g, ...DIR[d]) : key(g.p, KEY[d]));
 const PLAY = {
+  'soul-hunter': async g => { for (let i = 0; i < 90 && !g.moved && !(await g.done()); i++) { if (g.touch) { const q = await scene(g.p, s => { if (s.mode === 'ring') return [s.W / 2 + s.cam.x, s.H / 2 + s.cam.y]; const b = s.btns.at(s.mode === 'aim' ? 0 : s.sel); return b && [b.x + b.w / 2, b.y + b.h / 2]; }); if (q) await g.h.tap(...(await canvasAt(g.p, q))); } else await key(g.p, 'Space'); await sleep(230); g.moved = await scene(g.p, s => s.b.bhp < s.b.bmax || Object.values(s.b.parts).some(p => p.hp < p.max)); } },
+  'flame-hoops': async g => { for (let i = 0; i < 20 && !g.moved; i++) { const a = await scene(g.p, s => s.me.x); if (g.touch) { await g.h.down(100, 620); await g.h.move(155, 620); await sleep(500); await g.h.up(); await g.p.tap('#pad [data-d="action"]'); } else { await key(g.p, 'ArrowRight', 500); await key(g.p, 'Space', 90); } g.moved = await scene(g.p, (s, a) => Math.abs(s.me.x - a) > 14, a); } },
+  'scrap-squad': async g => { const a = await scene(g.p, s => s.px); for (let i = 0; i < 12 && !g.moved; i++) { if (g.touch) { await g.h.down(100, 620); await g.h.move(155, 620); await sleep(450); await g.h.up(); await g.p.tap('#pad [data-d="action"]'); await g.p.tap('#pad [data-d="action3"]'); } else { await key(g.p, 'ArrowRight', 450); await key(g.p, 'KeyJ', 120); await key(g.p, 'Space', 60); } g.moved = await scene(g.p, (s, a) => s.px - a > 60, a); } },
+  'penguin-bombers': async g => { await g.done(); await g.p.waitForFunction(() => window.__scene().play); const a = await scene(g.p, s => s.ps[0].x); let put = false; for (let i = 0; i < 12 && !g.moved; i++) { if (g.touch) { await g.p.tap('#pad [data-d="action"]'); put ||= await scene(g.p, s => s.bs.length > 0); await g.h.down(100, 620); await g.h.move(155, 620); await sleep(400); await g.h.up(); } else { await key(g.p, 'Space'); put ||= await scene(g.p, s => s.bs.length > 0); await key(g.p, 'ArrowRight', 400); } g.moved = put && await scene(g.p, (s, a) => Math.abs(s.ps[0].x - a) > 20, a); } },
   'tiny-rush': async g => { for (let i = 0; i < 4 && !(await g.done()); i++) { if (g.touch) { await g.h.down(g.cx, g.cy); await sleep(700); await g.h.up(); } else await key(g.p, 'Space', 700); await sleep(200); } },
   'magnet-rush': async g => { for (let i = 0; i < 80 && !(await g.done()); i++) { const f = await scene(g.p, s => { const r = s.rings.find(q => q.s > s.s); return r && r.p === s.pol && r.s - s.s > 3; }); if (f) { if (g.touch) await g.h.tap(g.cx, g.cy); else await key(g.p, 'Space', 20); } await sleep(60); } },
   'scatter-bot': async g => { for (let i = 0; i < 26 && !(await g.done()); i++) { if (g.touch) await g.p.tap(`#pad [data-d="${i % 4 === 3 ? 'action2' : 'action'}"]`); else await key(g.p, i % 4 === 3 ? 'ShiftLeft' : 'Space'); await sleep(420); } },
@@ -72,7 +78,7 @@ async function run(v, slug) {
   const press = sel => (v === 'mobile' ? p.tap(sel) : p.click(sel));
   try {
     await p.goto(`${base}/play/${slug}/`, { waitUntil: 'domcontentloaded' }); const t0 = Date.now(); await p.waitForFunction(() => window.__gb?.phase === 'ready', null, { timeout: 30000 });
-    const loaded = Date.now() - t0; await press('#ready button'); await sleep(250); must('시작', await phase() === 'play');
+    const loaded = Date.now() - t0; await press('#ready button'); await sleep(250); must('시작', ['play', 'choose'].includes(await phase()));
     const vp = VIEW[v].viewport, r = await p.locator('#mount canvas').first().boundingBox(), g = { p, touch: v === 'mobile', h: await hand(c, p, v === 'mobile'), cx: r.x + r.width / 2, cy: r.y + r.height * 0.55, w: r.width, ht: r.height, moved: false };
     must('화면 크기', r.width > 200 && r.height > 200 && r.x >= -1 && r.x + r.width <= vp.width + 1 && r.y + r.height <= vp.height + 1);
     const s0 = await score(); g.done = async () => { const ph = await phase(); if (ph === 'choose') { await press('.choices button'); await sleep(100); } return ph === 'over' || await score() !== s0; };

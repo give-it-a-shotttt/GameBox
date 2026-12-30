@@ -17,6 +17,8 @@ export interface GameMeta {
   isNew?: boolean;
   /** 도트 그림 게임 */
   pixel?: boolean;
+  /** 이 게임에서만 다르게 쓰는 키 */
+  map?: Record<string, Dir>;
 }
 
 export interface OverInfo {
@@ -27,7 +29,7 @@ export interface OverInfo {
   primary?: string;
 }
 
-export type Dir = 'left' | 'right' | 'up' | 'down' | 'action' | 'action2';
+export type Dir = 'left' | 'right' | 'up' | 'down' | 'action' | 'action2' | 'action3';
 
 export interface GameCtx {
   meta: GameMeta;

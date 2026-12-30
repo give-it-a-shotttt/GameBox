@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@fontsource/poppins": "^6.0.0",
+    "galmuri": "^2.40.3",
     "phaser": "^4.3.0",
     "pretendard": "^1.3.9",
     "three": "^0.188.0"

@@ -13,9 +13,9 @@ export abstract class PxGame {
   crisp = false;
   live = false; t = 0; view = { x: 0, y: 0, w: 0, h: 0 }; cam = { x: 0, y: 0 };
   g!: CanvasRenderingContext2D; stick!: Stick;
-  private acc = 0; private hold = 0; private bits: Bit[] = []; private txts: Txt[] = []; private floats: { s: string; x: number; y: number; t: number; c: string; size: number }[] = [];
-  private shakeT = 0; private shakeP = 0; private timers: { t: number; f: () => void }[] = []; private offs: (() => void)[] = []; private white = new Map<string, HTMLCanvasElement>(); private k = 1;
-  constructor(public ctx: GameCtx, public W: number, public H: number, public img: Sheets, private lo: HTMLCanvasElement, private hi: HTMLCanvasElement) {}
+  private acc = 0; protected hold = 0; protected bits: Bit[] = []; private txts: Txt[] = []; private floats: { s: string; x: number; y: number; t: number; c: string; size: number }[] = [];
+  private shakeT = 0; private shakeP = 0; private timers: { t: number; f: () => void }[] = []; private offs: (() => void)[] = []; private white = new Map<string, HTMLCanvasElement>(); protected k = 1; font = (px: number) => `700 ${px}px ${NUM}`;
+  constructor(public ctx: GameCtx, public W: number, public H: number, public img: Sheets, protected lo: HTMLCanvasElement, protected hi: HTMLCanvasElement) {}
   abstract build(): void;
   begin(): void {}
   abstract tick(dt: number): void;
@@ -40,7 +40,7 @@ export abstract class PxGame {
     for (const b of this.bits) { g.fillStyle = b.c; const s = b.t < 0.15 ? 1 : b.s; g.fillRect(Math.round(b.x), Math.round(b.y), s, s); }
     const q = this.hi.getContext('2d')!, z = this.hi.width / v.w; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, this.hi.width, this.hi.height);
     for (const f of this.floats) this.text(f.s, f.x, f.y, f.size, f.c, 'center', Math.min(1, f.t * 3));
-    for (const e of this.txts) { q.globalAlpha = e.al; q.font = `700 ${e.size * z}px ${NUM}`; q.textAlign = e.a; q.textBaseline = 'middle'; q.lineJoin = 'round'; if (e.line) { q.lineWidth = e.size * z * 0.24; q.strokeStyle = e.line; q.strokeText(e.s, (e.x + ox) * z, (e.y + oy) * z); } q.fillStyle = e.c; q.fillText(e.s, (e.x + ox) * z, (e.y + oy) * z); }
+    for (const e of this.txts) { q.globalAlpha = e.al; q.font = this.font(e.size * z); q.textAlign = e.a; q.textBaseline = 'middle'; q.lineJoin = 'round'; if (e.line) { q.lineWidth = e.size * z * 0.24; q.strokeStyle = e.line; q.strokeText(e.s, (e.x + ox) * z, (e.y + oy) * z); } q.fillStyle = e.c; q.fillText(e.s, (e.x + ox) * z, (e.y + oy) * z); }
     this.txts.length = 0;
   }
   every(s: number) { return Math.floor(this.t / s) !== Math.floor((this.t - STEP) / s); }
