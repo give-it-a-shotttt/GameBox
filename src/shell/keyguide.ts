@@ -1,5 +1,5 @@
 import { icon } from '../core/icons';
-import { assign, type Binds, defaults, dirsOf, keyName, keymap, LOCKED, ROWS, SLOTS } from '../core/keys';
+import { assign, type Binds, dirsOf, keyName, keymap, LOCKED, ROWS, SLOTS, type Style, styled } from '../core/keys';
 import type { Dir, GameMeta } from '../core/types';
 
 const ARROWS = ['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'];
@@ -16,14 +16,15 @@ export function guide(m: GameMeta, b: Binds): string {
 }
 
 /** 키 바꾸기 창의 내용과 동작 */
-export function editor(root: HTMLElement, m: GameMeta, start: Binds, save: (b: Binds) => void, close: () => void): (e: KeyboardEvent) => void {
+export function editor(root: HTMLElement, m: GameMeta, start: Binds, style: Style, save: (b: Binds) => void, pick: (s: Style) => Binds, close: () => void): (e: KeyboardEvent) => void {
   let b = start, wait: { d: Dir; i: number } | null = null, msg = '';
   const names: Partial<Record<Dir, string>> = { left: '왼쪽', right: '오른쪽', up: '위', down: '아래' };
   const draw = () => {
-    root.innerHTML = `<h2 id="dt">키 바꾸기</h2><p class="how">바꿀 칸을 누른 다음 새 키를 누르세요</p><ul class="binds">${dirsOf(m).map(d => { const l = b[d] ?? [], n = names[d], t = m.ctl![d]!; return `<li><span>${n ? `${n}${t !== n ? ` <small>${t}</small>` : ''}` : t}</span><div>${Array.from({ length: SLOTS }, (_, i) => { const on = wait?.d === d && wait.i === i; return `<button type="button" class="cap ${on ? 'on' : ''}" data-d="${d}" data-i="${i}" aria-label="${n ?? t} ${i + 1}번째 키 ${l[i] ? keyName(l[i]!) : '없음'}">${on ? '누르세요' : l[i] ? keyName(l[i]!) : '+'}</button>`; }).join('')}</div></li>`; }).join('')}</ul>
+    root.innerHTML = `<h2 id="dt">키 바꾸기</h2><p class="how">바꿀 칸을 누른 다음 새 키를 누르세요</p>${styled(m) ? `<div class="styles" role="group" aria-label="손 놓는 방식">${(['asdf', 'wasd'] as const).map(s => `<button type="button" data-style="${s}" aria-pressed="${s === style}">${s === 'asdf' ? '<b>방향키 + ASDF</b><span>오른손으로 움직이기</span>' : '<b>WASD + F E Q R</b><span>왼손으로 움직이기</span>'}</button>`).join('')}</div>` : ''}<ul class="binds">${dirsOf(m).map(d => { const l = b[d] ?? [], n = names[d], t = m.ctl![d]!; return `<li><span>${n ? `${n}${t !== n ? ` <small>${t}</small>` : ''}` : t}</span><div>${Array.from({ length: SLOTS }, (_, i) => { const on = wait?.d === d && wait.i === i; return `<button type="button" class="cap ${on ? 'on' : ''}" data-d="${d}" data-i="${i}" aria-label="${n ?? t} ${i + 1}번째 키 ${l[i] ? keyName(l[i]!) : '없음'}">${on ? '누르세요' : l[i] ? keyName(l[i]!) : '+'}</button>`; }).join('')}</div></li>`; }).join('')}</ul>
       <p class="note" role="status">${msg}</p><div class="acts"><button type="button" class="btn secondary" data-reset>기본 키로</button><button type="button" class="btn primary" data-done>완료</button></div>`;
     root.querySelectorAll<HTMLButtonElement>('.cap').forEach(q => q.onclick = () => { wait = { d: q.dataset.d as Dir, i: Number(q.dataset.i) }; msg = '지금 쓸 키를 누르세요. 그만두려면 Esc'; draw(); });
-    root.querySelector<HTMLElement>('[data-reset]')!.onclick = () => { b = defaults(m); wait = null; msg = '기본 키로 되돌렸어요'; save(b); draw(); };
+    root.querySelector<HTMLElement>('[data-reset]')!.onclick = () => { b = pick(style); wait = null; msg = '기본 키로 되돌렸어요'; draw(); };
+    root.querySelectorAll<HTMLButtonElement>('[data-style]').forEach(q => q.onclick = () => { style = q.dataset.style as Style; b = pick(style); wait = null; msg = '모든 게임에 적용했어요. 따로 바꾼 게임은 그대로예요'; draw(); });
     const done = root.querySelector<HTMLElement>('[data-done]')!; done.onclick = close; (wait ? root.querySelector<HTMLElement>('.cap.on')! : done).focus({ preventScroll: true });
   };
   draw();

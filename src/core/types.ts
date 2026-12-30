@@ -17,6 +17,7 @@ export interface GameMeta {
   /** 기본 키(core/keys.ts)와 다르게 두는 동작 */
   bind?: Partial<Record<Dir, string[]>>;
   /** 게임이 직접 읽는 키와 이름 */
+  /** WASD로 움직이는 방식을 골랐을 때의 bind */ bindW?: Partial<Record<Dir, string[]>>;
   raw?: Record<string, string>;
   /** 자판 그림으로 보여 주기 어려운 조작 */
   keyNote?: string;

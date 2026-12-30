@@ -56,7 +56,13 @@ body.play { display: flex; flex-direction: column; height: 100dvh; overflow: hid
 .binds li > span { font-size: 15px; font-weight: 500; }
 .binds small { color: var(--text-sub-weak); font-size: 13px; font-weight: 400; }
 .binds div { display: flex; gap: 6px; }
-.cap { min-width: 72px; height: 40px; padding-inline: 8px; border-radius: 10px; background: var(--bg-default); border: 1px solid var(--line-regular); font: 600 13px var(--font-en), var(--font-kr); color: var(--text-main); }
+.styles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: var(--space-4); }
+.styles button { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-regular); background: var(--bg-default); text-align: left; }
+.styles b { font-size: 14px; font-weight: 600; color: var(--text-main); }
+.styles span { font-size: 12px; color: var(--text-sub); }
+.styles button:hover { background: var(--bg-regular); }
+.styles [aria-pressed="true"] { border-color: var(--primary-default); background: var(--primary-soft); }
+.cap { min-width: 68px; height: 40px; padding-inline: 8px; border-radius: 10px; background: var(--bg-default); border: 1px solid var(--line-regular); font: 600 13px var(--font-en), var(--font-kr); color: var(--text-main); }
 .cap:hover { background: var(--bg-regular); }
 .cap.on { border-color: var(--primary-default); background: var(--primary-soft); color: var(--primary-text); }
 .dialog .note { min-height: 20px; margin-top: var(--space-3); color: var(--text-sub); font-size: 13px; }

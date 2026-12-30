@@ -36,5 +36,5 @@ export const rebound = (hx: number, d: number, r: () => number) => ({ x: hx + (h
 /** 조작 연습. key는 화면에 보여 줄 키 */
 export const DRILL = [
   { id: 'move', key: '', title: '움직이기', desc: '빛나는 자리로 가세요' }, { id: 'shot', key: 'action', title: '슛', desc: '누르고 있다가 막대가 초록 칸에 올 때 떼세요' }, { id: 'pass', key: 'action2', title: '패스', desc: '표시가 뜬 동료에게 넘기세요' }, { id: 'cross', key: 'action3', title: '제치기', desc: '수비 앞에서 눌러 따돌리세요' }, { id: 'fake', key: 'action4', title: '페이크', desc: '쏘는 척해서 수비를 띄우세요' },
-  { id: 'dunk', key: 'action', title: '덩크', desc: '골대로 달려가면서 누르세요' }, { id: 'steal', key: 'action2', title: '스틸', desc: '공에 노란 고리가 뜰 때 누르세요' }, { id: 'block', key: 'action', title: '블록', desc: '상대가 뛰어오르면 바로 뛰세요' }, { id: 'swap', key: 'action3', title: '선수 변경', desc: '막을 선수를 바꾸세요' },
+  { id: 'dunk', key: 'action', title: '덩크', desc: '달려가다가 아래에 덩크가 뜨면 누르세요' }, { id: 'steal', key: 'action2', title: '스틸', desc: '공에 노란 고리가 뜰 때 누르세요' }, { id: 'block', key: 'action', title: '블록', desc: '상대가 뛰어오르면 바로 뛰세요' }, { id: 'swap', key: 'action3', title: '선수 변경', desc: '막을 선수를 바꾸세요' },
 ] as const;

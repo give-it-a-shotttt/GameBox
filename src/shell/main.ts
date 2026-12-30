@@ -7,7 +7,7 @@ import { Sfx } from '../core/audio';
 import { icon, type IconName } from '../core/icons';
 import { best, load, recordPlay, save } from '../core/storage';
 import { applyTheme } from '../core/theme';
-import { type Binds, keymap, keyName, merge } from '../core/keys';
+import { type Binds, defaults, keymap, keyName, merge, type Style } from '../core/keys';
 import { editor, guide } from './keyguide';
 import type { Dir, GameCtx, GameFactory, GameInstance, Gesture, OverInfo } from '../core/types';
 
@@ -55,7 +55,7 @@ async function boot() {
   stage.style.setProperty('--g1', m.bg[0]); stage.style.setProperty('--g2', m.bg[1]);
   const sfx = new Sfx();
   const held = new Set<Dir>(), codes = new Set<string>(), raws = new Set<(c: string) => void>();
-  let binds: Binds = merge(m, load(`keys:${slug}`, null)), keys = keymap(m, binds), editing: ((e: KeyboardEvent) => void) | null = null;
+  let style: Style = load<string>('keystyle', 'asdf') === 'wasd' ? 'wasd' : 'asdf', binds: Binds = merge(m, load(`keys:${slug}`, null), style), keys = keymap(m, binds), editing: ((e: KeyboardEvent) => void) | null = null;
   const release = () => { held.clear(); codes.clear(); };
   const listeners = new Set<(d: Dir) => void>();
   const stats = new Map<string, HTMLElement>();
@@ -121,16 +121,16 @@ async function boot() {
     },
   };
 
-  /** 창이 떠 있을 때 방향키로 옮기고 Z나 F로 고른다 */
-  const MENU: Record<string, number> = { ArrowUp: -1, ArrowLeft: -1, KeyW: -1, KeyA: -1, ArrowDown: 1, ArrowRight: 1, KeyS: 1, KeyD: 1 };
+  /** 창이 떠 있을 때 이동 키로 옮기고 A나 Z로 고른다. A로 움직이는 게임에서는 F나 Z */
+  const MENU: Partial<Record<string, number>> = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1, up: -1, left: -1, down: 1, right: 1 }, picks = (c: string) => c === 'KeyZ' || (['KeyA', 'KeyF'].includes(c) && MENU[keys[c] ?? ''] === undefined);
   function menuKey(e: KeyboardEvent) {
-    const list = [...layer.querySelectorAll<HTMLElement>(phase === 'choose' ? '.choices button' : '.acts .btn')]; if (!list.length) return; const at = list.indexOf(document.activeElement as HTMLElement), mv = MENU[e.code], n = phase === 'choose' && /^Digit[1-9]$/.test(e.code) ? Number(e.code[5]) - 1 : -1;
-    if (mv) { e.preventDefault(); list[at < 0 ? 0 : (at + mv + list.length) % list.length]!.focus(); } else if (performance.now() - dialogAt < 350 || e.repeat) { if (['KeyZ', 'KeyF', 'Space', 'Enter'].includes(e.code)) e.preventDefault(); } else if (list[n]) { e.preventDefault(); list[n]!.click(); } else if (['KeyZ', 'KeyF'].includes(e.code)) { e.preventDefault(); (list[at] ?? layer.querySelector<HTMLElement>('.acts .primary') ?? list[0]!).click(); }
+    const list = [...layer.querySelectorAll<HTMLElement>(phase === 'choose' ? '.choices button' : '.acts .btn')]; if (!list.length) return; const at = list.indexOf(document.activeElement as HTMLElement), mv = MENU[e.code] ?? MENU[keys[e.code] ?? ''], n = phase === 'choose' && /^Digit[1-9]$/.test(e.code) ? Number(e.code[5]) - 1 : -1;
+    if (mv) { e.preventDefault(); list[at < 0 ? 0 : (at + mv + list.length) % list.length]!.focus(); } else if (performance.now() - dialogAt < 350 || e.repeat) { if (picks(e.code) || ['Space', 'Enter'].includes(e.code)) e.preventDefault(); } else if (list[n]) { e.preventDefault(); list[n]!.click(); } else if (picks(e.code)) { e.preventDefault(); (list[at] ?? layer.querySelector<HTMLElement>('.acts .primary') ?? list[0]!).click(); }
   }
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (editing) { editing(e); return; }
-    if (phase === 'ready' && (['Space', 'Enter'].includes(e.code) || (['KeyZ', 'KeyF'].includes(e.code) && m.slug !== 'jamo-word'))) { if ((document.activeElement as HTMLElement | null)?.dataset.keys !== undefined && ['Space', 'Enter'].includes(e.code)) return; e.preventDefault(); start(); return; }
+    if (phase === 'ready' && (['Space', 'Enter'].includes(e.code) || (picks(e.code) && m.slug !== 'jamo-word'))) { if ((document.activeElement as HTMLElement | null)?.dataset.keys !== undefined && ['Space', 'Enter'].includes(e.code)) return; e.preventDefault(); start(); return; }
     if (e.code === 'KeyP' && m.slug !== 'jamo-word') { if (phase === 'play') pause(); else if (phase === 'pause') resume(); return; }
     if (phase === 'choose' || phase === 'pause' || phase === 'over') { menuKey(e); return; }
     if (phase !== 'play') return;
@@ -178,7 +178,7 @@ async function boot() {
   }
   /** 게임마다 따로 저장하는 키 */
   function editKeys(back: () => void) {
-    const d = dialog('', 'wide'); editing = editor(d, m, binds, b => { binds = b; keys = keymap(m, b); save(`keys:${slug}`, b); }, () => { editing = null; back(); });
+    const d = dialog('', 'wide'); editing = editor(d, m, binds, style, b => { binds = b; keys = keymap(m, b); save(`keys:${slug}`, b); }, s => { style = s; save('keystyle', s); save(`keys:${slug}`, null); binds = defaults(m, s); keys = keymap(m, binds); return binds; }, () => { editing = null; back(); });
   }
   function start() {
     if (phase !== 'ready' && phase !== 'load') return;
