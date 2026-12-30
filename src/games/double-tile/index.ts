@@ -17,7 +17,7 @@ class Main extends PScene {
     this.down((x, y) => { this.from = { x, y }; });
     const mv = (x: number, y: number) => { if (!this.from) return; const dx = x - this.from.x, dy = y - this.from.y; if (Math.max(Math.abs(dx), Math.abs(dy)) < 44) return; this.from = null; this.go(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up'); };
     this.move((x, y) => mv(x, y)); this.up(() => { this.from = null; });
-    this.press(d => { if (d !== 'action' && d !== 'action2' && d !== 'action3') this.go(d); }); this.bar();
+    this.press(d => { if (d === 'left' || d === 'right' || d === 'up' || d === 'down') this.go(d); }); this.bar();
   }
   override begin() { this.ctx.sfx.music('calm'); }
   bar() {

@@ -31,7 +31,7 @@ class PenguinBombers extends HdGame {
   override dispose() { this.offK?.(); super.dispose(); }
   override begin() { this.ctx.sfx.music('bright'); void this.boot(); }
   async boot() {
-    const s = this.ctx.store.get<Run | null>('run', null), pc = matchMedia('(pointer: fine)').matches, o: { k: string; title: string; desc: string }[] = []; if (!this.ctx.demo) { if (s && s.s > 0) o.push({ k: 'go', title: `${WORLDS[Math.floor(s.s / 5)]}부터 이어서`, desc: s.two ? '둘이서 하던 판을 이어 해요' : '모은 힘을 그대로 가져가요' }); o.push({ k: 'one', title: '혼자 하기', desc: pc ? '방향키로 움직이고 Space로 폭탄, Shift로 차요' : '처음부터 시작해요' }); if (pc) o.push({ k: 'two', title: '둘이서 하기', desc: '한 키보드로 함께해요. 왼쪽은 WASD와 F, G, 오른쪽은 방향키와 마침표, 빗금 키' }); }
+    const s = this.ctx.store.get<Run | null>('run', null), pc = matchMedia('(pointer: fine)').matches, o: { k: string; title: string; desc: string }[] = []; if (!this.ctx.demo) { if (s && s.s > 0) o.push({ k: 'go', title: `${WORLDS[Math.floor(s.s / 5)]}부터 이어서`, desc: s.two ? '둘이서 하던 판을 이어 해요' : '모은 힘을 그대로 가져가요' }); o.push({ k: 'one', title: '혼자 하기', desc: this.ctx.input.name('action') ? `${this.ctx.input.name('action')} 폭탄, ${this.ctx.input.name('action2')} 차기, ${this.ctx.input.name('action3')} 점프. 방향키나 WASD로 움직여요` : '처음부터 시작해요' }); if (pc) o.push({ k: 'two', title: '둘이서 하기', desc: '한 키보드로 함께해요. 왼쪽은 WASD와 F, G, 오른쪽은 방향키와 마침표, 빗금 키' }); }
     if (o.length > 1) { const k = o[await this.ctx.choose('어떻게 할까요?', o)]!.k; if (k === 'go') this.run = JSON.parse(JSON.stringify(s)) as Run; else { this.run.two = k === 'two'; this.ctx.store.set('run', null); } } this.ctx.setScore(this.run.score); await this.level();
   }
   async level() {

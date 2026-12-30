@@ -63,6 +63,8 @@ export abstract class PxGame {
   /** 키보드와 조이스틱을 합친 방향 */
   axis() { const i = this.ctx.input; let x = (i.held('right') ? 1 : 0) - (i.held('left') ? 1 : 0), y = (i.held('down') ? 1 : 0) - (i.held('up') ? 1 : 0); if (this.stick.on) { x = this.stick.x; y = this.stick.y; } const l = Math.hypot(x, y); return l > 1 ? { x: x / l, y: y / l } : { x, y }; }
   press(fn: (d: Dir) => void) { this.offs.push(this.ctx.input.onPress(d => { if (this.live) fn(d); })); }
+  /** raw 키를 누른 순간 */
+  onKey(fn: (code: string) => void) { this.offs.push(this.ctx.input.onKey(c => { if (this.live) fn(c); })); }
   private ptr(type: string, fn: (x: number, y: number, e: PointerEvent) => void) { const el = this.ctx.mount, h = (e: PointerEvent) => { if (!this.live) return; const r = el.getBoundingClientRect(); fn((e.clientX - r.left) / this.k + this.view.x + this.cam.x, (e.clientY - r.top) / this.k + this.view.y + this.cam.y, e); }; el.addEventListener(type as 'pointerdown', h); this.offs.push(() => el.removeEventListener(type as 'pointerdown', h)); }
   down(fn: (x: number, y: number, e: PointerEvent) => void) { this.ptr('pointerdown', fn); }
   move(fn: (x: number, y: number, e: PointerEvent) => void) { this.ptr('pointermove', fn); }

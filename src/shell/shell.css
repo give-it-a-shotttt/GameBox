@@ -32,8 +32,35 @@ body.play { display: flex; flex-direction: column; height: 100dvh; overflow: hid
 @keyframes gswipe { 0%, 100% { transform: translateX(12px); } 50% { transform: translateX(-12px); } }
 .dialog h2 { font-size: 20px; line-height: 1.4; font-weight: var(--font-weight-semibold); }
 .dialog .how { margin-top: var(--space-2); color: var(--text-sub); font-size: 15px; word-break: keep-all; }
-.dialog .keys { display: inline-flex; align-items: center; gap: var(--space-1-5); margin-top: var(--space-3); color: var(--text-sub); font-size: 13px; }
-@media (hover: none) { .dialog .keys { display: none; } }
+.dialog.wide { width: min(520px, 100%); }
+.dialog .keys { margin-top: var(--space-3); color: var(--text-sub); font-size: 13px; display: flex; gap: var(--space-1-5); justify-content: center; align-items: center; }
+.kbd { display: flex; justify-content: center; align-items: flex-end; gap: 20px; margin-top: var(--space-5); }
+.kbd .blk > div { display: flex; gap: 5px; margin-bottom: 5px; }
+.k { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 62px; height: 50px; border-radius: 10px; background: var(--bg-regular); color: var(--text-disabled); line-height: 1.15; box-shadow: inset 0 0 0 1px var(--line-light), 0 2px 0 var(--line-regular); }
+.k b { font: 600 13px var(--font-en); }
+.k i { font-style: normal; font-size: 11px; font-weight: 500; text-align: center; word-break: keep-all; letter-spacing: -.02em; }
+.k.mv { background: var(--badge-navy-soft); color: var(--text-main); }
+.k.a1 { background: var(--badge-orange-soft); color: var(--badge-orange-text); }
+.k.a2 { background: var(--badge-blue-soft); color: var(--badge-blue-text); }
+.k.a3 { background: var(--badge-green-soft); color: var(--badge-green-text); }
+.k.a4 { background: var(--badge-purple-soft); color: var(--badge-purple-text); }
+.k.a5 { background: var(--badge-red-soft); color: var(--badge-red-text); }
+.kbd .last .k { flex: 1; width: auto; padding-inline: 8px; height: 40px; }
+.kbd .last .k br { display: none; }
+.arr { display: grid; grid-template-columns: repeat(3, 50px); gap: 5px; margin-bottom: 5px; }
+.arr .k { width: 50px; }
+.arr .r0 { grid-column: 2; }
+.arr .r1 { grid-column: 1; }
+.binds { display: grid; gap: 6px; margin: var(--space-4) 0 0; padding: 0; list-style: none; text-align: left; }
+.binds li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.binds li > span { font-size: 15px; font-weight: 500; }
+.binds small { color: var(--text-sub-weak); font-size: 13px; font-weight: 400; }
+.binds div { display: flex; gap: 6px; }
+.cap { min-width: 72px; height: 40px; padding-inline: 8px; border-radius: 10px; background: var(--bg-default); border: 1px solid var(--line-regular); font: 600 13px var(--font-en), var(--font-kr); color: var(--text-main); }
+.cap:hover { background: var(--bg-regular); }
+.cap.on { border-color: var(--primary-default); background: var(--primary-soft); color: var(--primary-text); }
+.dialog .note { min-height: 20px; margin-top: var(--space-3); color: var(--text-sub); font-size: 13px; }
+@media (pointer: coarse) { .keybox { display: none; } }
 .dialog .acts { display: flex; gap: var(--space-2); margin-top: var(--space-6); }
 .dialog .acts .btn { flex: 1; padding-inline: 8px; }
 .big { font-size: 48px; line-height: 1.3; font-weight: 700; margin-top: var(--space-2); }
@@ -70,3 +97,7 @@ body.bare .hud, body.bare .pad { display: none; }
 .stick b { position: absolute; inset: 26px; border-radius: 50%; background: rgb(255 255 255 / .8); }
 @media (hover: none), (pointer: coarse) { .stage:has(.pad button) .toast { bottom: calc(112px + env(safe-area-inset-bottom)); } }
 @media (max-width: 479px) { .hud .stats:has(.stat:nth-child(5)) .stat:has(#best) { display: none; } }
+/* 동작 단추가 넷이면 두 줄로 */
+.pad div:has(button:nth-child(4)) { display: grid; grid-template-columns: repeat(2, 64px); gap: 10px; }
+.pad div:has(button:nth-child(4)) button { width: 64px; height: 64px; }
+.stage:has(.pad button:nth-child(4)) .toast { bottom: calc(180px + env(safe-area-inset-bottom)); }

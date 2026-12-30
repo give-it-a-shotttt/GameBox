@@ -7,6 +7,8 @@ import { Sfx } from '../core/audio';
 import { icon, type IconName } from '../core/icons';
 import { best, load, recordPlay, save } from '../core/storage';
 import { applyTheme } from '../core/theme';
+import { type Binds, keymap, keyName, merge } from '../core/keys';
+import { editor, guide } from './keyguide';
 import type { Dir, GameCtx, GameFactory, GameInstance, Gesture, OverInfo } from '../core/types';
 
 applyTheme();
@@ -22,17 +24,18 @@ const layer = $('layer');
 const stage = $('stage');
 
 const GICON: Record<Gesture, IconName> = { tap: 'tap', drag: 'drag', swipe: 'swipe', hold: 'tap', move: 'move', keys: 'keyboard', aim: 'drag', draw: 'swipe' };
-const KEYS: Record<string, Dir> = {
-  ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down', Space: 'action', KeyJ: 'action', ShiftLeft: 'action2', ShiftRight: 'action2', KeyK: 'action2',
-};
-const PADICON: Record<Dir, IconName> = { left: 'arrowLeft', right: 'arrowRight', up: 'arrowUp', down: 'arrowDown', action: 'lightning', action2: 'pause', action3: 'arrowUp' };
-const PADLABEL: Record<Dir, string> = { left: '왼쪽', right: '오른쪽', up: '위', down: '아래', action: '동작', action2: '보조 동작', action3: '점프' };
+/** 마우스가 있는 기기에서만 자판 안내를 보여 준다 */
+const HASKEYS = matchMedia('(pointer: fine)').matches;
+const PADICON: Record<Dir, IconName> = { left: 'arrowLeft', right: 'arrowRight', up: 'arrowUp', down: 'arrowDown', action: 'lightning', action2: 'pause', action3: 'arrowUp', action4: 'lightning', action5: 'lightning' };
+const PADLABEL: Record<Dir, string> = { left: '왼쪽', right: '오른쪽', up: '위', down: '아래', action: '동작', action2: '보조 동작', action3: '점프', action4: '기술', action5: '질주' };
 
 type Phase = 'load' | 'ready' | 'play' | 'pause' | 'choose' | 'over';
 let phase: Phase = 'load';
 let inst: GameInstance | null = null;
+let dialogAt = 0;
 
 function dialog(html: string, cls = ''): HTMLElement {
+  dialogAt = performance.now();
   layer.innerHTML = `<div class="dim"><div class="dialog ${cls}" role="dialog" aria-modal="true" aria-labelledby="dt" tabindex="-1">${html}</div></div>`;
   const d = layer.querySelector<HTMLElement>('.dialog')!;
   (d.querySelector<HTMLElement>('.primary') ?? d).focus({ preventScroll: true });
@@ -51,7 +54,9 @@ async function boot() {
   document.title = `${m.title} | GameBox`;
   stage.style.setProperty('--g1', m.bg[0]); stage.style.setProperty('--g2', m.bg[1]);
   const sfx = new Sfx();
-  const held = new Set<Dir>(), keys: Record<string, Dir> = { ...KEYS, ...m.map };
+  const held = new Set<Dir>(), codes = new Set<string>(), raws = new Set<(c: string) => void>();
+  let binds: Binds = merge(m, load(`keys:${slug}`, null)), keys = keymap(m, binds), editing: ((e: KeyboardEvent) => void) | null = null;
+  const release = () => { held.clear(); codes.clear(); };
   const listeners = new Set<(d: Dir) => void>();
   const stats = new Map<string, HTMLElement>();
 
@@ -89,9 +94,10 @@ async function boot() {
     over: info => over(info ?? {}),
     choose: (title, options) => new Promise(res => {
       if (demo) { res(Math.floor(Math.random() * options.length)); return; }
-      phase = 'choose'; inst?.pause(); held.clear();
+      phase = 'choose'; inst?.pause(); release();
       const d = dialog(`<h2 id="dt">${title}</h2><div class="choices">${options.map((o, i) =>
         `<button data-i="${i}"><b>${o.title}${o.tag ? `<em class="badge">${o.tag}</em>` : ''}</b><span>${o.desc}</span></button>`).join('')}</div>`);
+      d.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
       d.querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => {
         closeDialog(); phase = 'play'; sfx.tap(); inst?.resume(); res(Number(b.dataset.i));
       });
@@ -100,6 +106,8 @@ async function boot() {
     input: {
       held: d => phase === 'play' && held.has(d),
       onPress(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+      onKey(fn) { raws.add(fn); return () => raws.delete(fn); },
+      name: d => (HASKEYS && binds[d]?.[0] ? keyName(binds[d]![0]!) : ''),
     },
     pad(dirs, label = {}) {
       const side = (list: Dir[]) => `<div>${list.map(d => `<button data-d="${d}" aria-label="${label[d] ?? PADLABEL[d]}">${label[d] ? `<span>${label[d]}</span>` : icon(PADICON[d], 32)}</button>`).join('')}</div>`;
@@ -113,17 +121,26 @@ async function boot() {
     },
   };
 
+  /** 창이 떠 있을 때 방향키로 옮기고 Z나 F로 고른다 */
+  const MENU: Record<string, number> = { ArrowUp: -1, ArrowLeft: -1, KeyW: -1, KeyA: -1, ArrowDown: 1, ArrowRight: 1, KeyS: 1, KeyD: 1 };
+  function menuKey(e: KeyboardEvent) {
+    const list = [...layer.querySelectorAll<HTMLElement>(phase === 'choose' ? '.choices button' : '.acts .btn')]; if (!list.length) return; const at = list.indexOf(document.activeElement as HTMLElement), mv = MENU[e.code], n = phase === 'choose' && /^Digit[1-9]$/.test(e.code) ? Number(e.code[5]) - 1 : -1;
+    if (mv) { e.preventDefault(); list[at < 0 ? 0 : (at + mv + list.length) % list.length]!.focus(); } else if (performance.now() - dialogAt < 350 || e.repeat) { if (['KeyZ', 'KeyF', 'Space', 'Enter'].includes(e.code)) e.preventDefault(); } else if (list[n]) { e.preventDefault(); list[n]!.click(); } else if (['KeyZ', 'KeyF'].includes(e.code)) { e.preventDefault(); (list[at] ?? layer.querySelector<HTMLElement>('.acts .primary') ?? list[0]!).click(); }
+  }
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (phase === 'ready' && ['Space', 'Enter'].includes(e.code)) { e.preventDefault(); start(); return; }
+    if (editing) { editing(e); return; }
+    if (phase === 'ready' && (['Space', 'Enter'].includes(e.code) || (['KeyZ', 'KeyF'].includes(e.code) && m.slug !== 'jamo-word'))) { if ((document.activeElement as HTMLElement | null)?.dataset.keys !== undefined && ['Space', 'Enter'].includes(e.code)) return; e.preventDefault(); start(); return; }
     if (e.code === 'KeyP' && m.slug !== 'jamo-word') { if (phase === 'play') pause(); else if (phase === 'pause') resume(); return; }
-    const d = keys[e.code];
-    if (!d || phase !== 'play') return;
-    e.preventDefault();
+    if (phase === 'choose' || phase === 'pause' || phase === 'over') { menuKey(e); return; }
+    if (phase !== 'play') return;
+    if (m.raw?.[e.code]) { e.preventDefault(); if (!e.repeat) raws.forEach(f => f(e.code)); return; }
+    const d = keys[e.code]; if (!d) return;
+    e.preventDefault(); codes.add(e.code);
     if (!e.repeat) { held.add(d); press(d); }
   });
-  addEventListener('keyup', e => { const d = keys[e.code]; if (d) held.delete(d); });
-  addEventListener('blur', () => { held.clear(); if (phase === 'play' && !demo) pause(); });
+  addEventListener('keyup', e => { codes.delete(e.code); const d = keys[e.code]; if (d && ![...codes].some(c => keys[c] === d)) held.delete(d); });
+  addEventListener('blur', () => { release(); if (phase === 'play' && !demo) pause(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && phase === 'play' && !demo) pause(); });
   addEventListener('contextmenu', e => { if ((e.target as HTMLElement).closest('.stage')) e.preventDefault(); });
 
@@ -153,10 +170,15 @@ async function boot() {
     phase = 'ready';
     const g = m.gesture, motion = g === 'swipe' || g === 'draw' || g === 'drag' ? 'g-swipe' : 'g-tap';
     const r = document.createElement('div'); r.className = 'ready'; r.id = 'ready';
-    r.innerHTML = `<div class="dialog" role="dialog" aria-labelledby="dt"><div class="gesture ${motion}">${icon(GICON[g === 'keys' && matchMedia('(hover: none)').matches ? 'move' : g], 48)}</div><h2 id="dt">${m.title}</h2><p class="how">${m.how}</p>
-      ${m.keys ? `<p class="keys">${icon('keyboard', 16)}${m.keys}</p>` : ''}<div class="acts"><button class="btn primary">시작하기</button></div></div>`;
+    r.innerHTML = `<div class="dialog ${HASKEYS && (m.ctl || m.raw) ? 'wide' : ''}" role="dialog" aria-labelledby="dt"><div class="gesture ${motion}">${icon(GICON[g === 'keys' && matchMedia('(hover: none)').matches ? 'move' : g], 48)}</div><h2 id="dt">${m.title}</h2><p class="how">${m.how}</p>
+      <div class="keybox">${guide(m, binds)}</div><div class="acts">${m.ctl && HASKEYS ? '<button class="btn secondary" data-keys>키 바꾸기</button>' : ''}<button class="btn primary">시작하기</button></div></div>`;
     r.onclick = start; stage.append(r);
-    r.querySelector('button')!.focus({ preventScroll: true });
+    r.querySelector<HTMLElement>('.primary')!.focus({ preventScroll: true });
+    r.querySelector<HTMLElement>('[data-keys]')?.addEventListener('click', e => { e.stopPropagation(); editKeys(() => { closeDialog(); r.querySelector('.keybox')!.innerHTML = guide(m, binds); r.querySelector<HTMLElement>('.primary')!.focus({ preventScroll: true }); }); });
+  }
+  /** 게임마다 따로 저장하는 키 */
+  function editKeys(back: () => void) {
+    const d = dialog('', 'wide'); editing = editor(d, m, binds, b => { binds = b; keys = keymap(m, b); save(`keys:${slug}`, b); }, () => { editing = null; back(); });
   }
   function start() {
     if (phase !== 'ready' && phase !== 'load') return;
@@ -166,21 +188,22 @@ async function boot() {
     phase = 'play'; inst!.start();
   }
   function pause() {
-    phase = 'pause'; held.clear(); inst!.pause(); sfx.stopMusic();
-    const d = dialog(`<h2 id="dt">잠깐 멈췄어요</h2><p class="how">준비되면 이어서 해요</p>
+    if (phase !== 'pause') { phase = 'pause'; release(); inst!.pause(); sfx.stopMusic(); }
+    const d = dialog(`<h2 id="dt">잠깐 멈췄어요</h2><p class="how">준비되면 이어서 해요</p><div class="keybox">${guide(m, binds)}</div>
       <div class="acts"><button class="btn secondary" id="re">처음부터</button><button class="btn primary" id="go">이어 하기</button></div>
-      <div class="acts" style="margin-top:8px"><a class="btn secondary" href="/">다른 게임 고르기</a></div>`);
+      <div class="acts" style="margin-top:8px"><a class="btn secondary" href="/">다른 게임 고르기</a>${m.ctl && HASKEYS ? '<button class="btn secondary" id="ky">키 바꾸기</button>' : ''}</div>`, HASKEYS && (m.ctl || m.raw) ? 'wide' : '');
+    d.querySelector<HTMLElement>('#ky')?.addEventListener('click', () => editKeys(() => pause()));
     d.querySelector<HTMLElement>('#go')!.onclick = resume;
     d.querySelector<HTMLElement>('#re')!.onclick = restart;
   }
   function resume() { closeDialog(); sfx.unlock(); phase = 'play'; inst!.resume(); sfx.resumeMusic(); }
   function restart() {
-    closeDialog(); held.clear(); $('float').innerHTML = ''; sfx.stopMusic(); ctx.setScore(0);
+    closeDialog(); release(); $('float').innerHTML = ''; sfx.stopMusic(); ctx.setScore(0);
     phase = 'play'; inst!.restart(); inst!.start();
   }
   function over(info: OverInfo) {
     if (phase === 'over') return;
-    phase = 'over'; held.clear(); sfx.stopMusic();
+    phase = 'over'; release(); sfx.stopMusic();
     if (info.win) sfx.win(); else sfx.lose();
     const s = Math.floor(ctx.score), prev = best(slug), isBest = s > prev;
     if (isBest && !demo) { save(`best:${slug}`, s); $('best').textContent = s.toLocaleString(); }

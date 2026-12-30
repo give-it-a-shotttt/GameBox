@@ -2,16 +2,16 @@ import { PScene, phaserGame, Phaser, ball, face } from '../../engine/phaser';
 import { C, hex, lighten } from '../../core/palette';
 
 type N = { t: number; l: number; o: Phaser.GameObjects.Image; gold: boolean; pitch: number };
-const LX = (l: number) => 360 + (l - 1.5) * 160, LINE = 880, COL = [C.coral, C.gold, C.green, C.violet], KEYS = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'], CH = [[0, 4, 7, 12], [-5, -1, 2, 7], [-3, 0, 4, 9], [-7, -3, 0, 5]], hz = (s: number) => 261.63 * 2 ** (s / 12);
+const LX = (l: number) => 360 + (l - 1.5) * 160, LINE = 880, COL = [C.coral, C.gold, C.green, C.violet], ROWS = ['QWER', 'ASDF', 'ZXCV'], lane = (c: string) => Math.max(...ROWS.map(r => (c.length === 4 ? r.indexOf(c[3]!) : -1))), CH = [[0, 4, 7, 12], [-5, -1, 2, 7], [-3, 0, 4, 9], [-7, -3, 0, 5]], hz = (s: number) => 261.63 * 2 ** (s / 12);
 class Main extends PScene {
   ns: N[] = []; clock = 0; beat = 0; bpm = 96; stage = 1; at = 0; life = 100; combo = 0; pads: Phaser.GameObjects.Image[] = []; beams: Phaser.GameObjects.Image[] = []; bar!: Phaser.GameObjects.Graphics; judge!: Phaser.GameObjects.Text; cb!: Phaser.GameObjects.Text; hits = 0; total = 0; max = 0;
   build() {
     this.bg('#2a2340', '#7a3fd0'); COL.forEach((c, i) => { this.tex(`bean${i}`, 110, 110, g => { ball(g, 55, 55, 44, c); face(g, 55, 50, 50, 'open'); }); this.tex(`pad${i}`, 140, 60, g => { g.fillStyle = c; g.globalAlpha = 0.35; g.beginPath(); g.roundRect(4, 4, 132, 52, 26); g.fill(); g.globalAlpha = 1; g.lineWidth = 5; g.strokeStyle = lighten(c, 0.3); g.stroke(); }); this.tex(`beam${i}`, 150, 600, g => { const l = g.createLinearGradient(0, 0, 0, 600); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(1, c); g.fillStyle = l; g.fillRect(0, 0, 150, 600); }); });
     this.tex('gold', 110, 110, g => { g.fillStyle = C.goldSoft; for (let i = 0; i < 8; i++) { g.save(); g.translate(55, 55); g.rotate((i * Math.PI) / 4); g.beginPath(); g.ellipse(0, -44, 7, 10, 0, 0, 7); g.fill(); g.restore(); } ball(g, 55, 55, 42, C.gold); face(g, 55, 50, 50); });
-    for (let l = 0; l < 4; l++) { this.rect(LX(l), 480, 150, 1100, 20, '#ffffff', 0.05); this.beams.push(this.img(LX(l), LINE - 300, `beam${l}`).setAlpha(0)); this.pads.push(this.img(LX(l), LINE, `pad${l}`)); if (matchMedia('(pointer:fine)').matches) this.txt(LX(l), LINE + 70, 'DFJK'[l]!, 30, '#ffffff').setAlpha(0.7); }
+    for (let l = 0; l < 4; l++) { this.rect(LX(l), 480, 150, 1100, 20, '#ffffff', 0.05); this.beams.push(this.img(LX(l), LINE - 300, `beam${l}`).setAlpha(0)); this.pads.push(this.img(LX(l), LINE, `pad${l}`)); if (matchMedia('(pointer:fine)').matches) this.txt(LX(l), LINE + 70, 'ASDF'[l]!, 30, '#ffffff').setAlpha(0.7); }
     this.bar = this.add.graphics(); this.judge = this.txt(360, 560, '', 56, '#ffffff').setDepth(600); this.cb = this.txt(360, 630, '', 34, C.goldSoft).setDepth(600); if (this.ctx.demo) { this.stage = 5; this.bpm = 128; } this.gen(3); this.paint();
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { if (!this.live) return; p.updateWorldPoint(this.cameras.main); this.hit(Phaser.Math.Clamp(Math.floor((p.worldX - 40) / 160), 0, 3)); });
-    const h = (e: KeyboardEvent) => { const l = KEYS.indexOf(e.code); if (l >= 0 && this.live && !e.repeat && !this.scene.isPaused()) this.hit(l); }; addEventListener('keydown', h); this.offs.push(() => removeEventListener('keydown', h)); this.ctx.stat('st', '곡', 1);
+    this.onKey(c => { const l = lane(c); if (l >= 0) this.hit(l); }); this.ctx.stat('st', '곡', 1);
   }
   gen(lead = 1) {
     const spb = 60 / this.bpm; const t = this.at + lead * spb; let last = -1; const eighth = Math.min(0.62, 0.08 + this.stage * 0.09), dbl = Math.min(0.3, (this.stage - 2) * 0.07);

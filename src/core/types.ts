@@ -12,13 +12,18 @@ export interface GameMeta {
   gesture: Gesture;
   /** 첫 화면 안내 한 줄 */
   how: string;
-  keys?: string;
+  /** 이 게임이 쓰는 동작과 이름. 자판 그림과 키 바꾸기 창에 그대로 나온다 */
+  ctl?: Partial<Record<Dir, string>>;
+  /** 기본 키(core/keys.ts)와 다르게 두는 동작 */
+  bind?: Partial<Record<Dir, string[]>>;
+  /** 게임이 직접 읽는 키와 이름 */
+  raw?: Record<string, string>;
+  /** 자판 그림으로 보여 주기 어려운 조작 */
+  keyNote?: string;
   unit?: string;
   isNew?: boolean;
   /** 도트 그림 게임 */
   pixel?: boolean;
-  /** 이 게임에서만 다르게 쓰는 키 */
-  map?: Record<string, Dir>;
 }
 
 export interface OverInfo {
@@ -29,7 +34,7 @@ export interface OverInfo {
   primary?: string;
 }
 
-export type Dir = 'left' | 'right' | 'up' | 'down' | 'action' | 'action2' | 'action3';
+export type Dir = 'left' | 'right' | 'up' | 'down' | 'action' | 'action2' | 'action3' | 'action4' | 'action5';
 
 export interface GameCtx {
   meta: GameMeta;
@@ -49,7 +54,11 @@ export interface GameCtx {
   choose(title: string, options: ChoiceOption[]): Promise<number>;
   sfx: import('./audio').Sfx;
   store: { get<T>(key: string, def: T): T; set(key: string, v: unknown): void };
-  input: { held(d: Dir): boolean; onPress(fn: (d: Dir) => void): () => void };
+  input: { held(d: Dir): boolean; onPress(fn: (d: Dir) => void): () => void;
+    /** raw에 적은 키를 누른 순간 */
+    onKey(fn: (code: string) => void): () => void;
+    /** 화면에 보여 줄 키 이름. 터치 기기에서는 빈 글자 */
+    name(d: Dir): string };
   /** 터치 기기용 화면 버튼 */
   pad(dirs: Dir[], label?: Partial<Record<Dir, string>>): void;
 }

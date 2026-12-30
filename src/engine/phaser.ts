@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { hex, lighten, darken } from '../core/palette';
-import type { GameCtx, GameFactory, OverInfo } from '../core/types';
+import type { Dir, GameCtx, GameFactory, OverInfo } from '../core/types';
 
 export { Phaser };
 export const FONT = '"Pretendard Variable", Pretendard, sans-serif';
@@ -98,7 +98,10 @@ export abstract class PScene extends Phaser.Scene {
     const h = (p: Phaser.Input.Pointer) => { if (this.live) { p.updateWorldPoint(this.cameras.main); fn(p.worldX, p.worldY); } };
     this.input.on('pointerup', h); this.input.on('pointerupoutside', h);
   }
-  press(fn: (d: import('../core/types').Dir) => void) { this.offs.push(this.ctx.input.onPress(d => { if (this.live) fn(d); })); }
+  press(fn: (d: Dir) => void) { this.offs.push(this.ctx.input.onPress(d => { if (this.live) fn(d); })); }
+  /** raw 키를 누른 순간 */
+  onKey(fn: (code: string) => void) { this.offs.push(this.ctx.input.onKey(c => { if (this.live) fn(c); })); }
+
 }
 
 /** 상단이 밝은 둥근 사각형 */
